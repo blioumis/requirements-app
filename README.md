@@ -425,3 +425,11 @@ and is publicly presented for educational and portfolio
 purposes with the consent of all project contributors.
 
 No open-source license is granted for the original project code.
+
+The original student-developed source code, designs and documentation
+may not be presented as another person's own work or falsely attributed
+to someone other than the project contributors.
+
+Reuse or redistribution of the student-developed material requires the
+permission of the relevant rights holders, except as otherwise permitted
+by applicable law or the GitHub platform terms.
