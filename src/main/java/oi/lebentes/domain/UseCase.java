@@ -32,7 +32,7 @@ public class UseCase {
 	@Column(columnDefinition = "TEXT")
 	private String postconditionsAlt;
 
-	private Integer ucNumber; //Gia otan sbhno UC na ginetai sosta h arithmisi tou epomenou
+	private Integer ucNumber; //Ensures correct numbering of the next UC when a UC is deleted
 
 	public UseCase() {
 	}

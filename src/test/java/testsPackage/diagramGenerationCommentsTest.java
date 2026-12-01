@@ -94,7 +94,7 @@ class diagramGenerationCommentsTest {
 		commentService = new CommentService(commentRepository);
 	}
 
-	// US15/US16: otan anoigo thn selida Diagrams prepei na gemizei me 4 scripts (UseCase PlantUML/Nomnoml kai Class PlantUML/Nomnoml)
+	// US15/US16: opening the Diagrams page loads four scripts (Use Case PlantUML/Nomnoml and Class PlantUML/Nomnoml)
 	@Test
 	public void page_returnsDiagramsWithScripts() {
 		Mockito.when(diagramsControllerDiagramService.useCasePlantUml(7)).thenReturn("UCP");
@@ -114,7 +114,7 @@ class diagramGenerationCommentsTest {
 		assertEquals("CLN", model.get("classNomnoml"));
 	}
 
-	// US15: an kapoio use case den exei actors den paragetai script kai bgainei mhnuma lathous
+	// US15: if a use case has no actors, no script is generated and an error message is displayed
 	@Test
 	public void useCasePlantUml_incomplete_returnsMessage() {
 		List<UseCase> ucs = new ArrayList<UseCase>();
@@ -130,7 +130,7 @@ class diagramGenerationCommentsTest {
 		Mockito.verify(diagramFactory, Mockito.never()).useCaseGenerator(Mockito.anyString());
 	}
 
-	// US15: otan ola ta use cases exoun actors kalei PlantUML generator kai epistrefei to script
+	// US15: when all use cases have actors, calls the PlantUML generator and returns the script
 	@Test
 	public void useCasePlantUml_complete_callsGenerator() {
 		List<UseCase> ucs = new ArrayList<UseCase>();
@@ -150,7 +150,7 @@ class diagramGenerationCommentsTest {
 		Mockito.verify(diagramFactory).useCaseGenerator("plantuml");
 	}
 
-	// US15: otan ola ta use cases exoun actors kalei Nomnoml generator kai epistrefei to script
+	// US15: when all use cases have actors, calls the Nomnoml generator and returns the script
 	@Test
 	public void useCaseNomnoml_complete_callsGenerator() {
 		List<UseCase> ucs = new ArrayList<UseCase>();
@@ -170,7 +170,7 @@ class diagramGenerationCommentsTest {
 		Mockito.verify(diagramFactory).useCaseGenerator("nomnoml");
 	}
 
-	// US16:an kapoio crc card den exei responsibilities den paragetai script kai mhnuma lathous
+	// US16: if a CRC card has no responsibilities, no script is generated and an error message is displayed
 	@Test
 	public void classPlantUml_blankResponsibilities_returnsMessage() {
 		List<CrcCard> cards = new ArrayList<CrcCard>();
@@ -185,7 +185,7 @@ class diagramGenerationCommentsTest {
 		Mockito.verify(diagramFactory, Mockito.never()).classGenerator(Mockito.anyString());
 	}
 
-	// US16: an uparxei isolated(dhladh pou den exei alles sxeseis/sundeseis me alles crc cards) crc card epistrefei mhnuma incompleted crc card
+	// US16: if an isolated CRC card exists (with no relationships or connections to other CRC cards), returns an incomplete CRC card message
 	@Test
 	public void classPlantUml_isolatedCard_returnsMessage() {
 		List<CrcCard> cards = new ArrayList<CrcCard>();
@@ -201,7 +201,7 @@ class diagramGenerationCommentsTest {
 		Mockito.verify(diagramFactory, Mockito.never()).classGenerator(Mockito.anyString());
 	}
 
-	// US16: otan ola ta CRC cards einai ok kalei Nomnoml class generator kai epistrefei script
+	// US16: when all CRC cards are complete, calls the Nomnoml class generator and returns the script
 	@Test
 	public void classNomnoml_complete_callsGenerator() {
 		List<CrcCard> cards = new ArrayList<CrcCard>();
@@ -220,35 +220,35 @@ class diagramGenerationCommentsTest {
 		Mockito.verify(diagramFactory).classGenerator("nomnoml");
 	}
 
-	// otan to susthma zhta PlantUML gia use case diagrams prepei na epistrefetai PlantUML generator
+	// when the system requests PlantUML for use case diagrams, returns the PlantUML generator
 	@Test
 	public void useCaseGenerator_plantuml_returnsPlantUml() {
 		DiagramGeneratorFactory f = new DiagramGeneratorFactory();
 		assertEquals(PlantUmlUseCaseDiagramGenerator.class, f.useCaseGenerator("plantuml").getClass());
 	}
 
-	// otan to susthma zhta Nomnoml gia use case diagrams prepei na epistrefetai Nomnoml generator
+	// when the system requests Nomnoml for use case diagrams, returns the Nomnoml generator
 	@Test
 	public void useCaseGenerator_nomnoml_returnsNomnoml() {
 		DiagramGeneratorFactory f = new DiagramGeneratorFactory();
 		assertEquals(NomnomlUseCaseDiagramGenerator.class, f.useCaseGenerator("nomnoml").getClass());
 	}
 
-	// otan to susthma zhta PlantUML gia class diagrams prepei na epistrefetai PlantUML generator
+	// when the system requests PlantUML for class diagrams, returns the PlantUML generator
 	@Test
 	public void classGenerator_plantuml_returnsPlantUml() {
 		DiagramGeneratorFactory f = new DiagramGeneratorFactory();
 		assertEquals(PlantUmlClassDiagramGenerator.class, f.classGenerator("plantuml").getClass());
 	}
 
-	// otan to susthma zhta Nomnoml gia class diagrams prepei na epistrefetai Nomnoml generator
+	// when the system requests Nomnoml for class diagrams, returns the Nomnoml generator
 	@Test
 	public void classGenerator_nomnoml_returnsNomnoml() {
 		DiagramGeneratorFactory f = new DiagramGeneratorFactory();
 		assertEquals(NomnomlClassDiagramGenerator.class, f.classGenerator("nomnoml").getClass());
 	}
 
-	// US15: paragei plantuml script gia use cases
+	// US15: generates a PlantUML script for use cases
 	@Test
 	public void generate_containsActorsUseCasesAndLinks() {
 		List<UseCase> ucs = new ArrayList<UseCase>();
@@ -276,7 +276,7 @@ class diagramGenerationCommentsTest {
 		assertTrue(out.contains("@enduml"));
 	}
 
-	// US15: paragei nomnoml script gia use cases
+	// US15: generates a Nomnoml script for use cases
 	@Test
 	public void generate_containsNodesAndLinks() {
 		List<UseCase> ucs = new ArrayList<UseCase>();
@@ -292,7 +292,7 @@ class diagramGenerationCommentsTest {
 		assertTrue(out.contains("[User] - [UC1: Login]"));
 	}
 
-	// US16: paragei plantuml class diagram apo crc cards
+	// US16: generates a PlantUML class diagram from CRC cards
 	@Test
 	public void generate_containsClassesResponsibilitiesAndRelations() {
 		List<CrcCard> cards = new ArrayList<CrcCard>();
@@ -316,8 +316,8 @@ class diagramGenerationCommentsTest {
 		assertTrue(out.contains("@enduml"));
 	}
 
-	// US16: paragei nomnoml class diagram apo ta crc cards
-	// den metriountai oi diplotimes sxeseis
+	// US16: generates a Nomnoml class diagram from CRC cards
+	// duplicate relationships are not counted
 	@Test
 	public void generate_containsNodesAndRelations() {
 		List<CrcCard> cards = new ArrayList<CrcCard>();
@@ -337,7 +337,7 @@ class diagramGenerationCommentsTest {
 		assertEquals(1, count(out, "[A] --> [B]"));
 	}
 
-	// US19: an den exo prosbash sto project, den anoigei h selida me ta sxolia(mporo na mpo sthn selida xrhsimopoiontas to url:(http://localhost:8080/projects/(projectid)/usecases/(usecaseid)/comments) kai oxi mono me ton klasiko tropo)
+	// US19: without project access, the comments page cannot be opened (the page can also be accessed directly via the URL: http://localhost:8080/projects/(projectid)/usecases/(usecaseid)/comments)
 	@Test
 	public void useCaseComments_noAccess_throws() {
 		Authentication auth = Mockito.mock(Authentication.class);
@@ -358,7 +358,7 @@ class diagramGenerationCommentsTest {
 		throw new AssertionError("Expected IllegalArgumentException");
 	}
 
-	// US19: otan exo prosbash sto project blepo thn selida me ta sxolia ton use case kai pernietai to id tou sundedemenou xrhsth
+	// US19: with project access, displays the use case comments page and passes the logged-in user ID
 	@Test
 	public void useCaseComments_success_returnsPage() {
 		Authentication auth = Mockito.mock(Authentication.class);
@@ -387,7 +387,7 @@ class diagramGenerationCommentsTest {
 		assertEquals(comments, model.get("comments"));
 	}
 
-	// US19: otan prosteto sxolio se use case apothikeuetai mazi me to id tou suntakth kai kanei redirect piso sthn selida me ta sxolia
+	// US19: adding a use case comment saves it with the author ID and redirects back to the comments page
 	@Test
 	public void addUseCaseComment_redirects() {
 		Authentication auth = Mockito.mock(Authentication.class);
@@ -409,7 +409,7 @@ class diagramGenerationCommentsTest {
 		Mockito.verify(commentsControllerCommentService).add(7, "USECASE", 4, 10, "Me", "hello");
 	}
 
-	// US19: otan exo prosbash sto project blepo thn selida me ta sxolia kai to onoma ths CRC card kai pernietai to id tou sundedemenou xrhsth
+	// US19: with project access, displays the comments page and CRC card name and passes the logged-in user ID
 	@Test
 	public void crcCardComments_success_returnsPage() {
 		Authentication auth = Mockito.mock(Authentication.class);
@@ -440,7 +440,7 @@ class diagramGenerationCommentsTest {
 		assertEquals(comments, model.get("comments"));
 	}
 
-	// US19: otan prosteto sxolio se CRC card, apothikeuetai mazi me to id tou suntakth kai ginetai redirect piso sthn selida me ta sxolia
+	// US19: adding a CRC card comment saves it with the author ID and redirects back to the comments page
 	@Test
 	public void addCrcCardComment_redirects() {
 		Authentication auth = Mockito.mock(Authentication.class);
@@ -462,7 +462,7 @@ class diagramGenerationCommentsTest {
 		Mockito.verify(commentsControllerCommentService).add(7, "CRC", 3, 10, "Me", "hello");
 	}
 
-	// US19: den epitrepetai keno comment
+	// US19: empty comments are not allowed
 	@Test
 	public void add_textRequired() {
 		try {
@@ -474,7 +474,7 @@ class diagramGenerationCommentsTest {
 		throw new AssertionError("Expected IllegalArgumentException");
 	}
 
-	// US19: apothikeuontai trimmed texts dhladh kobontai ta kena apo thn arxi kai to telos tou sxoliou, mazi me to id tou suntakth
+	// US19: saves trimmed comment text (leading and trailing whitespace removed) together with the author ID
 	@Test
 	public void add_savesTrimmedText() {
 		commentService.add(7, "USECASE", 4, 10, "me", "  hello  ");
@@ -491,7 +491,7 @@ class diagramGenerationCommentsTest {
 		assertEquals("hello", saved.getText());
 	}
 
-	// otan o xrhsths einai o suntakths tou sxoliou mporei na to kanei edit kai delete, enw enas allos xrhsths den mporei
+	// the comment author can edit and delete the comment, while other users cannot
 	@Test
 	public void editAndDeleteComment_checksOwnership() {
 		Comment comment = new Comment(7, "USECASE", 4, 10, "Me", "Old comment");

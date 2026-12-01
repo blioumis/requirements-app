@@ -83,7 +83,7 @@ public class PlantUmlClassDiagramGenerator implements ClassDiagramGenerator {
 		return "";
 	}
 
-	// STRICT: αν δεν έχει "type:Class" επιστρέφει ""
+	// STRICT: if "type:Class" is missing, returns ""
 	private String relationType(String token) {
 		if (token == null) {
 			return "";
@@ -106,7 +106,7 @@ public class PlantUmlClassDiagramGenerator implements ClassDiagramGenerator {
 		return "";
 	}
 
-	// STRICT: αν δεν έχει ":" επιστρέφει ""
+	// STRICT: if ":" is missing, returns ""
 	private String relationTarget(String token) {
 		if (token == null) {
 			return "";

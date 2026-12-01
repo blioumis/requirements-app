@@ -101,7 +101,7 @@ public class DiagramService {
 			}
 		}
 
-		// degree[i] = pose sundeseis exei h karta i (incoming ή outgoing)
+		// degree[i] = number of connections of card i (incoming or outgoing)
 		int[] degree = new int[cards.size()];
 
 		// 2) build connections based on collaborations (incoming/outgoing)

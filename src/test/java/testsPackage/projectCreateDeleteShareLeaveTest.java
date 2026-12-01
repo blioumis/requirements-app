@@ -84,7 +84,7 @@ class projectCreateDeleteShareLeaveTest {
 		);
 	}
 
-	// US4/US18: otan anoigo thn selida Projects, emfanizontai ksexorista ta dika mou kai ta shared projects
+	// US4/US18: opening the Projects page displays owned and shared projects separately
 	@Test
 	public void showProjects_returnsProjectsPageWithOwnedAndSharedLists() {
 		Authentication auth = Mockito.mock(Authentication.class);
@@ -113,7 +113,7 @@ class projectCreateDeleteShareLeaveTest {
 		assertEquals("leb", model.get("currentUsername"));
 	}
 
-	// US5: otan patao create project me swsto onoma meno sthn idia selida
+	// US5: creating a project with a valid name keeps the user on the same page
 	@Test
 	public void createProject_success_redirectsToProjects() {
 		Authentication auth = Mockito.mock(Authentication.class);
@@ -134,7 +134,7 @@ class projectCreateDeleteShareLeaveTest {
 		Mockito.verify(projectsControllerProjectService).createProject("My Project", 10);
 	}
 
-	// US5: an pathso create project me keno onoma, meno sthn idia selida kai blepo mhnuma lathous
+	// US5: creating a project with an empty name keeps the user on the same page and displays an error message
 	@Test
 	public void createProject_error_returnsProjectsWithError() {
 		Authentication auth = Mockito.mock(Authentication.class);
@@ -170,7 +170,7 @@ class projectCreateDeleteShareLeaveTest {
 		assertEquals("Project name is required", model.get("error"));
 	}
 
-	// US6: otan patao delete se project pou mou anhkei meno sthn idia selida
+	// US6: deleting an owned project keeps the user on the same page
 	@Test
 	public void deleteProject_success_redirectsToProjects() {
 		Authentication auth = Mockito.mock(Authentication.class);
@@ -188,7 +188,7 @@ class projectCreateDeleteShareLeaveTest {
 		Mockito.verify(projectsControllerProjectService).deleteProjectForUser(7, 10);
 	}
 
-	// leave: otan patao leave se shared project meno sthn idia selida
+	// leave: leaving a shared project keeps the user on the same page
 	@Test
 	public void leaveProject_success_redirectsToProjects() {
 		Authentication auth = Mockito.mock(Authentication.class);
@@ -206,7 +206,7 @@ class projectCreateDeleteShareLeaveTest {
 		Mockito.verify(projectsControllerProjectService).leaveProject(7, 10);
 	}
 
-	// US4: an den uparxei userId, den mporei na fortosei h lista me ta dika mou projects
+	// US4: if the user ID is missing, the owned projects list cannot be loaded
 	@Test
 	public void findOwnedForUser_userIdRequired() {
 		try {
@@ -218,7 +218,7 @@ class projectCreateDeleteShareLeaveTest {
 		throw new AssertionError("Expected IllegalArgumentException");
 	}
 
-	// US4: epistrefei mono ta projects pou anhkoun ston sugkekrimeno xrhsth
+	// US4: returns only the projects owned by the specified user
 	@Test
 	public void findOwnedForUser_returnsOwnedProjects() {
 		Integer userId = 10;
@@ -238,7 +238,7 @@ class projectCreateDeleteShareLeaveTest {
 		assertEquals(p2, out.get(1));
 	}
 
-	// US18: an den uparxei userId, den mporei na fortosei h lista me ta shared projects
+	// US18: if the user ID is missing, the shared projects list cannot be loaded
 	@Test
 	public void findSharedForUser_userIdRequired() {
 		try {
@@ -250,7 +250,7 @@ class projectCreateDeleteShareLeaveTest {
 		throw new AssertionError("Expected IllegalArgumentException");
 	}
 
-	// US18: epistrefei mono ta projects pou exoun ginei share ston sugkekrimeno xrhsth
+	// US18: returns only the projects shared with the specified user
 	@Test
 	public void findSharedForUser_returnsSharedProjects() {
 		Integer userId = 10;
@@ -273,7 +273,7 @@ class projectCreateDeleteShareLeaveTest {
 		assertEquals(p3, out.get(1));
 	}
 
-	// US5: an to onoma einai keno, den ginetai dhmiourgia project
+	// US5: a project is not created if the name is empty
 	@Test
 	public void createProject_nameRequired() {
 		try {
@@ -285,7 +285,7 @@ class projectCreateDeleteShareLeaveTest {
 		throw new AssertionError("Expected IllegalArgumentException");
 	}
 
-	// US5: otan dhmiourgo project, apothikeuei trimmed name kai ownerId
+	// US5: creating a project saves the trimmed name and ownerId
 	@Test
 	public void createProject_savesTrimmedNameAndOwner() {
 		projectService.createProject("  My Project  ", 5);
@@ -298,7 +298,7 @@ class projectCreateDeleteShareLeaveTest {
 		assertEquals(5, saved.getOwnerId());
 	}
 
-	// US6: an den dothei projectId, den mporei na ginei delete
+	// US6: a project cannot be deleted if projectId is missing
 	@Test
 	public void deleteProjectForUser_projectIdRequired() {
 		try {
@@ -310,7 +310,7 @@ class projectCreateDeleteShareLeaveTest {
 		throw new AssertionError("Expected IllegalArgumentException");
 	}
 
-	// US6: mono o owner mporei na sbhsei ena project
+	// US6: only the owner can delete a project
 	@Test
 	public void deleteProjectForUser_onlyOwnerCanDelete() {
 		Integer projectId = 7;
@@ -336,7 +336,7 @@ class projectCreateDeleteShareLeaveTest {
 		throw new AssertionError("Expected IllegalArgumentException");
 	}
 
-	// US6: otan o owner sbhnei ena project, sbhnei kai oti eixe mesa to project auto
+	// US6: when the owner deletes a project, its contents are deleted as well
 	@Test
 	public void deleteProjectForUser_ownerDeletes_cascadesAndDeletesProject() {
 		Integer projectId = 7;
@@ -355,7 +355,7 @@ class projectCreateDeleteShareLeaveTest {
 		Mockito.verify(projectRepository).deleteById(projectId);
 	}
 
-	// US18: den ginetai share an leipei projectId
+	// US18: sharing is not allowed if projectId is missing
 	@Test
 	public void shareProject_projectIdRequired() {
 		try {
@@ -367,7 +367,7 @@ class projectCreateDeleteShareLeaveTest {
 		throw new AssertionError("Expected IllegalArgumentException");
 	}
 
-	// US18: den ginetai share an leipei teammateUserId
+	// US18: sharing is not allowed if teammateUserId is missing
 	@Test
 	public void shareProject_teammateIdRequired() {
 		try {
@@ -379,7 +379,7 @@ class projectCreateDeleteShareLeaveTest {
 		throw new AssertionError("Expected IllegalArgumentException");
 	}
 
-	// US18: den ginetai share me ton eauto sou
+	// US18: a user cannot share a project with themselves
 	@Test
 	public void shareProject_cannotShareWithYourself() {
 		try {
@@ -391,7 +391,7 @@ class projectCreateDeleteShareLeaveTest {
 		throw new AssertionError("Expected IllegalArgumentException");
 	}
 
-	// US18: mono o owner mporei na kanei share
+	// US18: only the owner can share a project
 	@Test
 	public void shareProject_onlyOwnerCanShare() {
 		Project p = new Project("P", 10);
@@ -407,7 +407,7 @@ class projectCreateDeleteShareLeaveTest {
 		throw new AssertionError("Expected IllegalArgumentException");
 	}
 
-	// US18: an einai hdh member bgazei mhnuma lathous kai den kanei save
+	// US18: if the user is already a member, displays an error message and does not save
 	@Test
 	public void shareProject_alreadyMember_throwsErrorAndNoSave() {
 		Project p = new Project("P", 10);
@@ -424,7 +424,7 @@ class projectCreateDeleteShareLeaveTest {
 		throw new AssertionError("Expected IllegalArgumentException");
 	}
 
-	// US18: an den einai member kanei save ProjectMember
+	// US18: if the user is not already a member, saves a ProjectMember
 	@Test
 	public void shareProject_savesMember() {
 		Project p = new Project("P", 10);
@@ -441,7 +441,7 @@ class projectCreateDeleteShareLeaveTest {
 		assertEquals(20, saved.getUserId());
 	}
 
-	// US18: mono o owner mporei na dei ta members
+	// US18: only the owner can view the members
 	@Test
 	public void listMembers_onlyOwnerCanView() {
 		Project p = new Project("P", 10);
@@ -456,7 +456,7 @@ class projectCreateDeleteShareLeaveTest {
 		throw new AssertionError("Expected IllegalArgumentException");
 	}
 
-	// US18: listMembers epistrefei thn lista apo to repository
+	// US18: listMembers returns the list from the repository
 	@Test
 	public void listMembers_returnsRepositoryList() {
 		Project p = new Project("P", 10);
@@ -472,7 +472,7 @@ class projectCreateDeleteShareLeaveTest {
 		assertEquals(members, out);
 	}
 
-	// leave: an owner pathsei na fygei apo diko tou project pairnei lathos
+	// leave: if the owner attempts to leave their own project, an error is returned
 	@Test
 	public void leaveProject_ownerCannotLeaveOwnProject() {
 		Project p = new Project("P", 10);
@@ -488,7 +488,7 @@ class projectCreateDeleteShareLeaveTest {
 		throw new AssertionError("Expected IllegalArgumentException");
 	}
 
-	// leave: an o xrhsths den einai member den mporei na kanei leave
+	// leave: a user who is not a member cannot leave the project
 	@Test
 	public void leaveProject_notMember_throws() {
 		Project p = new Project("P", 99);
@@ -505,7 +505,7 @@ class projectCreateDeleteShareLeaveTest {
 		throw new AssertionError("Expected IllegalArgumentException");
 	}
 
-	// leave: an o xrhsths einai member ginetai delete to membership
+	// leave: if the user is a member, deletes the membership
 	@Test
 	public void leaveProject_memberLeaves_deletesMembership() {
 		Project p = new Project("P", 99);
@@ -517,7 +517,7 @@ class projectCreateDeleteShareLeaveTest {
 		Mockito.verify(projectMemberRepository).deleteByProjectIdAndUserId(7, 20);
 	}
 
-	// remove: mono o owner mporei na kanei remove teammate
+	// remove: only the owner can remove a teammate
 	@Test
 	public void removeMember_onlyOwnerCanRemove() {
 		Project p = new Project("P", 10);
@@ -533,7 +533,7 @@ class projectCreateDeleteShareLeaveTest {
 		throw new AssertionError("Expected IllegalArgumentException");
 	}
 
-	// remove: den mporei na ginei remove o idios o owner
+	// remove: the owner cannot be removed
 	@Test
 	public void removeMember_ownerCannotBeRemoved() {
 		Project p = new Project("P", 10);
@@ -549,7 +549,7 @@ class projectCreateDeleteShareLeaveTest {
 		throw new AssertionError("Expected IllegalArgumentException");
 	}
 
-	// remove: an o teammate den einai member pairnei lathos
+	// remove: if the teammate is not a member, an error is returned
 	@Test
 	public void removeMember_teammateNotMember_throws() {
 		Project p = new Project("P", 10);
@@ -566,7 +566,7 @@ class projectCreateDeleteShareLeaveTest {
 		throw new AssertionError("Expected IllegalArgumentException");
 	}
 
-	// remove: an o owner kanei remove enan member, sbhnetai to membership
+	// remove: when the owner removes a member, the membership is deleted
 	@Test
 	public void removeMember_success_deletesMembership() {
 		Project p = new Project("P", 10);
@@ -578,7 +578,7 @@ class projectCreateDeleteShareLeaveTest {
 		Mockito.verify(projectMemberRepository).deleteByProjectIdAndUserId(7, 20);
 	}
 
-	// US19: owner exei prosbash sto project
+	// US19: the owner has access to the project
 	@Test
 	public void canAccess_ownerTrue() {
 		Project p = new Project("P", 10);
@@ -587,7 +587,7 @@ class projectCreateDeleteShareLeaveTest {
 		assertTrue(projectService.canAccess(7, 10));
 	}
 
-	// US19: member exei prosbash sto project
+	// US19: a member has access to the project
 	@Test
 	public void canAccess_memberTrue() {
 		Project p = new Project("P", 10);
@@ -597,7 +597,7 @@ class projectCreateDeleteShareLeaveTest {
 		assertTrue(projectService.canAccess(7, 20));
 	}
 
-	// US19: allos user xoris na einai teammate den exei prosbash sto project
+	// US19: a user who is not a teammate has no access to the project
 	@Test
 	public void canAccess_otherFalse() {
 		Project p = new Project("P", 10);
@@ -607,7 +607,7 @@ class projectCreateDeleteShareLeaveTest {
 		assertFalse(projectService.canAccess(7, 30));
 	}
 
-	// show share: fortwnei to project kai tous teammates ws users
+	// show share: loads the project and teammates as users
 	@Test
 	public void showShare_returnsPageWithTeammates() {
 		Authentication auth = Mockito.mock(Authentication.class);
@@ -641,7 +641,7 @@ class projectCreateDeleteShareLeaveTest {
 		assertEquals(teammate, teammates.get(0));
 	}
 
-	// add share: me swsto email ginetai redirect
+	// add share: a valid email redirects
 	@Test
 	public void addShare_success_redirects() {
 		Authentication auth = Mockito.mock(Authentication.class);
@@ -669,7 +669,7 @@ class projectCreateDeleteShareLeaveTest {
 		Mockito.verify(shareControllerProjectService).shareProject(7, 10, 20);
 	}
 
-	// add share: an to email einai keno, meno sth share page kai blepo lathos
+	// add share: an empty email keeps the user on the share page and displays an error
 	@Test
 	public void addShare_blankEmail_returnsPageWithError() {
 		Authentication auth = Mockito.mock(Authentication.class);
@@ -694,7 +694,7 @@ class projectCreateDeleteShareLeaveTest {
 		assertEquals("Email is required", model.get("error"));
 	}
 
-	// add share: an o teammate einai hdh mesa, emfanizetai to antistoixo mhnuma
+	// add share: if the teammate is already a member, displays the corresponding message
 	@Test
 	public void addShare_duplicateTeammate_returnsPageWithError() {
 		Authentication auth = Mockito.mock(Authentication.class);
@@ -726,7 +726,7 @@ class projectCreateDeleteShareLeaveTest {
 		assertEquals("The user is already a teamate", model.get("error"));
 	}
 
-	// remove share: otan o owner kanei remove teammate ginetai redirect
+	// remove share: removing a teammate as the owner redirects
 	@Test
 	public void removeShare_success_redirects() {
 		Authentication auth = Mockito.mock(Authentication.class);

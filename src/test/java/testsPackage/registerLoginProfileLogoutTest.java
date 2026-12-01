@@ -52,7 +52,7 @@ class registerLoginProfileLogoutTest {
 		userService = new UserService(userRepository, passwordEncoder, projectService, projectMemberRepository);
 	}
 
-	// Elegxei an anoigei h sosth selida gia na kano register kai epistrefei kena plaisia gia na balo ta stoixeia mou
+	// Checks that the correct registration page opens with empty input fields
 	@Test
 	public void showRegister_returnsViewAndForm() {
 		ExtendedModelMap model = new ExtendedModelMap();
@@ -63,7 +63,7 @@ class registerLoginProfileLogoutTest {
 		assertTrue(model.get("form") instanceof RegisterForm);
 	}
 
-	// Elegxei gia otan patao na to koumpi sign up an na stelnontai oi plhrofories mou 
+	// Checks that clicking sign up submits the user information 
 	@Test
 	public void doRegister_success_redirectsToLogin() {
 		RegisterForm form = new RegisterForm();
@@ -79,7 +79,7 @@ class registerLoginProfileLogoutTest {
 		Mockito.verify(authUserService).register("John", "a@b.com", "pass");
 	}
 
-	// Elegxei gia to an o xrhsths ebale lathos mail na menei sthn selida kai na erxetai mhnuma lathous
+	// Checks that entering an invalid email keeps the user on the same page and displays an error message
 	@Test
 	public void doRegister_error_returnsRegisterWithError() {
 		RegisterForm form = new RegisterForm();
@@ -98,14 +98,14 @@ class registerLoginProfileLogoutTest {
 		assertEquals("Email already exists", model.get("error"));
 	}
 
-	// Elegxei gia otan o xrhsths anoigei thn sosti selida login otan patame ton sundesmo.
+	// Checks that clicking the login link opens the correct login page.
 	@Test
 	public void showLogin_returnsView() {
 		String view = authController.showLogin();
 		assertEquals("login", view);
 	}
 	
-	// Elegxos gia to register lathos an leipei onoma
+	// Checks for a registration error when the name is missing
 		@Test
 		public void register_nameRequired() {
 			try {
@@ -117,7 +117,7 @@ class registerLoginProfileLogoutTest {
 			throw new AssertionError("Expected IllegalArgumentException");
 		}
 
-		// Elegxos gia to register lathos an leipei email
+		// Checks for a registration error when the email is missing
 		@Test
 		public void register_emailRequired() {
 			try {
@@ -129,7 +129,7 @@ class registerLoginProfileLogoutTest {
 			throw new AssertionError("Expected IllegalArgumentException");
 		}
 
-		// Elegxos gia to register lathos an leipei password
+		// Checks for a registration error when the password is missing
 		@Test
 		public void register_passwordRequired() {
 			try {
@@ -141,7 +141,7 @@ class registerLoginProfileLogoutTest {
 			throw new AssertionError("Expected IllegalArgumentException");
 		}
 
-		// Elegxos gia to register lathos an uparxei hdh to email 
+		// Checks for a registration error when the email already exists 
 		@Test
 		public void register_emailAlreadyExists() {
 			User existing = new User("X", "a@b.com", "p");
@@ -157,7 +157,7 @@ class registerLoginProfileLogoutTest {
 			throw new AssertionError("Expected IllegalArgumentException");
 		}
 
-		// Elegxos gia to register ginetai trim kai apothikeuei kodiko encoded
+		// Checks that registration trims input and saves the encoded password
 		@Test
 		public void register_success_savesTrimmedAndEncoded() {
 			Mockito.when(userRepository.findByEmail("a@b.com")).thenReturn(Optional.empty());
@@ -176,7 +176,7 @@ class registerLoginProfileLogoutTest {
 			assertEquals("ENC", saved.getPassword());
 		}
 
-		// Elegxos gia to login lathos an den brethei user me to email
+		// Checks for a login error when no user is found by email
 		@Test
 		public void loadUserByUsername_userNotFound() {
 			Mockito.when(userRepository.findByEmail("a@b.com")).thenReturn(Optional.empty());
@@ -190,7 +190,7 @@ class registerLoginProfileLogoutTest {
 			throw new AssertionError("Expected UsernameNotFoundException");
 		}
 
-		// Elegxei otan uparxei user, epistrefetai o idios ws UserDetails
+		// Checks that an existing user is returned as UserDetails
 		@Test
 		public void loadUserByUsername_returnsUser() {
 			User u = new User("John", "a@b.com", "ENC");
@@ -201,7 +201,7 @@ class registerLoginProfileLogoutTest {
 			assertEquals(u, details);
 		}
 
-		// Elegxei gia to updateProfile na allazoun name, email, password kai epistrefei true otan allaksei email
+		// Checks that updateProfile changes the name, email and password and returns true when the email changes
 		@Test
 		public void updateProfile_updatesNameEmailPassword_andReturnsTrueWhenEmailChanged() {
 			User u = new User("Old", "old@e.com", "OLD");
@@ -222,7 +222,7 @@ class registerLoginProfileLogoutTest {
 			assertEquals("NEWENC", saved.getPassword());
 		}
 
-		// Elegxei an to email den allaksei na mhn se kanei logout apo to susthma
+		// Checks that the user is not logged out when the email remains unchanged
 		@Test
 		public void updateProfile_sameEmail_returnsFalse() {
 			User u = new User("Old", "me@a.com", "OLD");
@@ -234,7 +234,7 @@ class registerLoginProfileLogoutTest {
 			Mockito.verify(userRepository).save(Mockito.any(User.class));
 		}
 
-		// Elegxei gia to email na min einai idio me email allou xrhsth
+		// Checks that the email cannot match another user's email
 		@Test
 		public void updateProfile_newEmailAlreadyExists() {
 			User u = new User("Old", "old@e.com", "OLD");
@@ -253,7 +253,7 @@ class registerLoginProfileLogoutTest {
 			throw new AssertionError("Expected IllegalArgumentException");
 		}
 
-		// delete account: sbhnei ta owned projects, ta memberships kai ton idio ton xrhsth
+		// delete account: deletes owned projects, memberships and the user
 		@Test
 		public void deleteAccount_deletesProjectsMembershipsAndUser() {
 			User u = Mockito.mock(User.class);

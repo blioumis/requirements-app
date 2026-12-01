@@ -87,7 +87,7 @@ class useCaseCreateEditDeleteLinkTest {
 		linkService = new UseCaseCrcLinkService(linkRepository, linkUseCaseRepository, linkCrcCardRepository);
 	}
 
-	// US9: otan patao na do ta use cases pao sthn selida pou deixnei thn lista me ta use cases kai to template me ta links
+	// US9: clicking to view use cases opens the page containing the use case list and the template with links
 	@Test
 	public void list_returnsUsecasesPageWithSortedListAndLinksMap() {
 		Integer projectId = 5;
@@ -142,7 +142,7 @@ class useCaseCreateEditDeleteLinkTest {
 		Mockito.verify(useCasesControllerUseCaseService).findByProject(projectId);
 	}
 
-	// US9: otan ena use case exei linked CRC cards, fortwnontai ta class names sto template
+	// US9: when a use case has linked CRC cards, their class names are loaded into the template
 	@Test
 	public void list_returnsLinksMapWithClassNames() {
 		Integer projectId = 5;
@@ -184,7 +184,7 @@ class useCaseCreateEditDeleteLinkTest {
 		assertEquals("C", linksByUseCaseId.get(4).get(1));
 	}
 
-	// US7: otan anoigo “New Use Case”, blepo selida me thn forma dhmiourgias tou use case
+	// US7: opening "New Use Case" displays the use case creation form
 	@Test
 	public void showCreate_returnsFormInCreateMode() {
 		Integer projectId = 7;
@@ -199,7 +199,7 @@ class useCaseCreateEditDeleteLinkTest {
 		Mockito.verify(useCasesControllerProjectService).getById(projectId);
 	}
 
-	// US7: otan kano create me sosta stoixeia, me gurnaei sthn selida me thn lista ton use cases enhmeromenh
+	// US7: creating a use case with valid input redirects to the updated use case list
 	@Test
 	public void create_success_redirectsToList() {
 		Integer projectId = 7;
@@ -223,7 +223,7 @@ class useCaseCreateEditDeleteLinkTest {
 		Mockito.verify(useCasesControllerUseCaseService).create(projectId, "T", "A", "P", "F", "Post", "Alt", "AltPost");
 	}
 
-	// US7: an sto create uparxei problhma meno sthn forma dhmiourgias kai bganei mhnuma lathous
+	// US7: if creation fails, the creation form remains open and displays an error message
 	@Test
 	public void create_error_returnsFormWithError() {
 		Integer projectId = 7;
@@ -245,7 +245,7 @@ class useCaseCreateEditDeleteLinkTest {
 		assertEquals("Use case is required", model.get("error"));
 	}
 
-	// US8: otan patao na kano Edit pao sthn selida me thn forma ton uparxonton stoixeion tou use case
+	// US8: clicking Edit opens the form with the existing use case details
 	@Test
 	public void showEdit_returnsFormInEditMode() {
 		Integer projectId = 7;
@@ -283,7 +283,7 @@ class useCaseCreateEditDeleteLinkTest {
 		Mockito.verify(useCasesControllerUseCaseService).get(projectId, useCaseId);
 	}
 
-	// US8: otan kano update kai einai ola entajei me gurnaei sthn lista ton use cases
+	// US8: a successful update redirects to the use case list
 	@Test
 	public void update_success_redirectsToList() {
 		Integer projectId = 7;
@@ -308,7 +308,7 @@ class useCaseCreateEditDeleteLinkTest {
 		Mockito.verify(useCasesControllerUseCaseService).update(projectId, useCaseId, "T", "A", "P", "F", "Post", "Alt", "AltPost");
 	}
 
-	// US8: an sto update uparxei lathos, meno sto edit kai blepo mhnuma lathous
+	// US8: if an update fails, the edit page remains open and displays an error message
 	@Test
 	public void update_error_returnsEditFormWithError() {
 		Integer projectId = 7;
@@ -337,7 +337,7 @@ class useCaseCreateEditDeleteLinkTest {
 		assertEquals("Use case is required", model.get("error"));
 	}
 
-	// US10: otan patao delete se use case, me gurnaei sthn lista me ta use cases
+	// US10: deleting a use case redirects to the use case list
 	@Test
 	public void delete_redirectsToList() {
 		Integer projectId = 7;
@@ -350,7 +350,7 @@ class useCaseCreateEditDeleteLinkTest {
 		Mockito.verify(useCasesControllerUseCaseService).delete(projectId, useCaseId);
 	}
 
-	// US7:an den doso titlo sto use case den dhmiourgeitai
+	// US7: a use case is not created if no title is provided
 	@Test
 	public void create_titleRequired() {
 		try {
@@ -362,7 +362,7 @@ class useCaseCreateEditDeleteLinkTest {
 		throw new AssertionError("Expected IllegalArgumentException");
 	}
 
-	// US7: otan dhmiourgo UC krataei trimmed title kai dinei sosto UC number
+	// US7: creating a UC preserves the trimmed title and assigns the correct UC number
 	@Test
 	public void create_savesTrimmedTitleAndSetsUcNumber() {
 		List<UseCase> existing = new ArrayList<UseCase>();
@@ -393,7 +393,7 @@ class useCaseCreateEditDeleteLinkTest {
 		assertEquals(3, saved.getUcNumber());
 	}
 
-	// US7: An leipei kapoio endiameso noumero epeidh to kaname delete to epomeno pou tha dhmiourgisoume tha parei to noumero tou (π.χ. UC1, UC3), to epomeno ginetai UC2
+	// US7: if an intermediate number is missing because a UC was deleted, the next UC uses that number (e.g., with UC1 and UC3, the next one is UC2)
 	@Test
 	public void create_reusesFirstMissingUcNumber() {
 		List<UseCase> existing = new ArrayList<UseCase>();
@@ -417,7 +417,7 @@ class useCaseCreateEditDeleteLinkTest {
 		assertEquals(2, saved.getUcNumber());
 	}
 
-	// US8: an den doso titlo sto update, tote den ginetai enhmerosh
+	// US8: if no title is provided during an update, the use case is not updated
 	@Test
 	public void update_titleRequired() {
 		try {
@@ -429,7 +429,7 @@ class useCaseCreateEditDeleteLinkTest {
 		throw new AssertionError("Expected IllegalArgumentException");
 	}
 
-	// US8: Update me pliri stoixeia apothikeuo kanonika ta stoixeia
+	// US8: an update with complete information saves the details normally
 	@Test
 	public void update_complete_useCase_savesAndDoesNotUnlink() {
 		UseCase uc = new UseCase(7, "Old", "OldA", "OldP", "OldF", "OldPost", "", "");
@@ -447,7 +447,7 @@ class useCaseCreateEditDeleteLinkTest {
 		assertEquals("Flow", uc.getMainFlow());
 	}
 
-	// US8: an se update ta actors h main flow ginoun kena tote ginetai unlink ton CRC links
+	// US8: if actors or main flow become empty during an update, the CRC links are removed
 	@Test
 	public void update_blankActorsOrMainFlow_unlinksCrcLinks() {
 		UseCase uc = new UseCase(7, "Old", "OldA", "OldP", "OldF", "OldPost", "", "");
@@ -461,7 +461,7 @@ class useCaseCreateEditDeleteLinkTest {
 		Mockito.verify(useCaseServiceLinkService).deleteAllForUseCase(7, 4);
 	}
 
-	// US9: epistrefei thn lista ton use cases tou project apo to repository
+	// US9: returns the project use case list from the repository
 	@Test
 	public void findByProject_returnsRepositoryList() {
 		List<UseCase> list = new ArrayList<UseCase>();
@@ -472,7 +472,7 @@ class useCaseCreateEditDeleteLinkTest {
 		assertEquals(list, out);
 	}
 
-	// US10: diagrafh use case tote kaleitai h deleteByIdAndProjectId
+	// US10: deleting a use case calls deleteByIdAndProjectId
 	@Test
 	public void delete_callsRepositoryDelete() {
 		UseCase uc = new UseCase(7, "T", "A", "P", "F", "Post", "", "");
@@ -483,7 +483,7 @@ class useCaseCreateEditDeleteLinkTest {
 		Mockito.verify(useCaseRepository).deleteByIdAndProjectId(4, 7);
 	}
 
-	// US13: otan anoigo thn selida me ta link CRC cards fortonontai ta use case, kartes kai linked ids
+	// US13: opening the linked CRC cards page loads the use case, cards and linked IDs
 	@Test
 	public void page_returnsUsecaseCrccardsWithData() {
 		Integer projectId = 7;
@@ -508,7 +508,7 @@ class useCaseCreateEditDeleteLinkTest {
 		assertEquals(linked, model.get("linkedIds"));
 	}
 
-	// US13:  epituxia se Link tote ginetai redirect sthn idia selida
+	// US13: successful linking redirects to the same page
 	@Test
 	public void link_success_redirects() {
 		Integer projectId = 7;
@@ -523,7 +523,7 @@ class useCaseCreateEditDeleteLinkTest {
 		Mockito.verify(linkControllerLinkService).link(projectId, useCaseId, 10);
 	}
 
-	// US13: apotuxia se link tote meno sthn idia selida kai blepo mhnuma lathous
+	// US13: failed linking keeps the user on the same page and displays an error message
 	@Test
 	public void link_error_returnsPageWithError() {
 		Integer projectId = 7;
@@ -548,7 +548,7 @@ class useCaseCreateEditDeleteLinkTest {
 		assertEquals("CRC card or Use Case is incompleted", model.get("error"));
 	}
 
-	// US13: kano unlink tote redirect sthn idia selida
+	// US13: unlinking redirects to the same page
 	@Test
 	public void unlink_redirects() {
 		Integer projectId = 7;
@@ -561,7 +561,7 @@ class useCaseCreateEditDeleteLinkTest {
 		Mockito.verify(linkControllerLinkService).unlink(projectId, useCaseId, 10);
 	}
 
-	// US13: elegxei gia ena Use Case pou exei sundethei me CRC cards h methodos na epistrefei mono ta ids ton sundedemenon crc cards gia to sugkekrimeno project kai use case.
+	// US13: checks that for a use case linked to CRC cards, the method returns only the IDs of linked CRC cards for the specified project and use case.
 	@Test
 	public void linkedCrcCardIds_returnsIds() {
 		UseCase uc = new UseCase(7, "T", "A", "P", "F", "Post", "", "");
@@ -580,7 +580,7 @@ class useCaseCreateEditDeleteLinkTest {
 		assertEquals(11, out.get(1));
 	}
 
-	// US13: an to use case den uparxei den mporo na kano link
+	// US13: linking is not possible if the use case does not exist
 	@Test
 	public void link_useCaseNotFound_throws() {
 		Mockito.when(linkUseCaseRepository.findByIdAndProjectId(4, 7)).thenReturn(Optional.empty());
@@ -594,7 +594,7 @@ class useCaseCreateEditDeleteLinkTest {
 		throw new AssertionError("Expected IllegalArgumentException");
 	}
 
-	// US13: an to crc card den uparxei den mporo na kano link
+	// US13: linking is not possible if the CRC card does not exist
 	@Test
 	public void link_crcNotFound_throws() {
 		UseCase uc = new UseCase(7, "T", "A", "P", "F", "Post", "", "");
@@ -610,7 +610,7 @@ class useCaseCreateEditDeleteLinkTest {
 		throw new AssertionError("Expected IllegalArgumentException");
 	}
 
-	// US13: an to use case h to crc card einai incomplete den ginetai link
+	// US13: linking is not possible if the use case or CRC card is incomplete
 	@Test
 	public void link_incomplete_throws() {
 		UseCase uc = new UseCase(7, "T", "   ", "P", "F", "Post", "", "");
@@ -629,7 +629,7 @@ class useCaseCreateEditDeleteLinkTest {
 		throw new AssertionError("Expected IllegalArgumentException");
 	}
 
-	// US13: elegxei oti ginetai to link
+	// US13: checks that the link is created
 	@Test
 	public void link_notExists_saves() {
 		UseCase uc = new UseCase(7, "T", "A", "P", "F", "Post", "", "");
@@ -650,7 +650,7 @@ class useCaseCreateEditDeleteLinkTest {
 		assertEquals(10, saved.getCrcCardId());
 	}
 
-	// US13: sbhnei to link
+	// US13: deletes the link
 	@Test
 	public void unlink_deletesLink() {
 		UseCase uc = new UseCase(7, "T", "A", "P", "F", "Post", "", "");

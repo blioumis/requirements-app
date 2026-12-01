@@ -49,7 +49,7 @@ class crcCardCreateEditDeleteTest {
 		crcCardService = new CrcCardService(crcCardRepository, crcServiceLinkService);
 	}
 
-	// US11: otan pataw CRC Cards, pao sthn selida me thn lista twn crc cards tou sugkekrimenou project
+	// US11: clicking CRC Cards opens the list of CRC cards for the selected project
 	@Test
 	public void list_returnsPageWithCards() {
 		Integer projectId = 7;
@@ -67,7 +67,7 @@ class crcCardCreateEditDeleteTest {
 		Mockito.verify(crcControllerProjectService).getById(projectId);
 	}
 
-	// US11: otan patao New CRC card pao sthn selida pou exei thn forma dhmiourgias mias crc card
+	// US11: clicking New CRC card opens the form for creating a CRC card
 	@Test
 	public void showCreate_returnsCreateForm() {
 		Integer projectId = 7;
@@ -83,7 +83,7 @@ class crcCardCreateEditDeleteTest {
 		Mockito.verify(crcControllerProjectService).getById(projectId);
 	}
 
-	// US11: otan patao save me sosta stoixeia sta pedia, me gurnaei sthn selida me thn lista twn crc cards
+	// US11: saving valid input redirects to the CRC card list
 	@Test
 	public void create_success_redirectsToList() {
 		Integer projectId = 7;
@@ -103,7 +103,7 @@ class crcCardCreateEditDeleteTest {
 		Mockito.verify(crcControllerCrcCardService).create(projectId, "MyClass", "Resp", "");
 	}
 
-	// US11: an pathso save kai uparxei lathos meno sthn idia selida kai blepo mhnuma lathous
+	// US11: if saving fails, the same page is displayed with an error message
 	@Test
 	public void create_error_returnsFormWithError() {
 		Integer projectId = 7;
@@ -127,7 +127,7 @@ class crcCardCreateEditDeleteTest {
 		assertEquals("Class name is required", model.get("error"));
 	}
 
-	// US11: an sto create uparxei lathos sta collaborations meno sthn idia selida kai blepo to mhnuma lathous
+	// US11: if collaboration validation fails during creation, the same page is displayed with an error message
 	@Test
 	public void create_collaborationError_returnsFormWithCollaborationError() {
 		Integer projectId = 7;
@@ -149,7 +149,7 @@ class crcCardCreateEditDeleteTest {
 		assertEquals("A class does not exist", model.get("collaborationError"));
 	}
 
-	// US12: otan patao edit pao sthn selida pou fainontai ta stoixeia tou sugkekrimenou crc card
+	// US12: clicking edit opens the page with the selected CRC card details
 	@Test
 	public void showEdit_returnsEditForm() {
 		Integer projectId = 7;
@@ -178,7 +178,7 @@ class crcCardCreateEditDeleteTest {
 		assertEquals("Other", form.getDependency());
 	}
 
-	// US12: otan kano update to crc card me sosta stoixeia, tote pao sth selida me thn lista ton crc cards 
+	// US12: updating the CRC card with valid input redirects to the CRC card list 
 	@Test
 	public void update_success_redirectsToList() {
 		Integer projectId = 7;
@@ -199,7 +199,7 @@ class crcCardCreateEditDeleteTest {
 		Mockito.verify(crcControllerCrcCardService).update(projectId, crcCardId, "MyClass", "Resp", "");
 	}
 
-	// US12: an sto edit valw class name pou uparxei hdh, meno sthn idia selida kai blepo mhnuma lathous
+	// US12: editing a card with an existing class name keeps the user on the same page and displays an error message
 	@Test
 	public void update_error_returnsEditFormWithError() {
 		Integer projectId = 7;
@@ -226,7 +226,7 @@ class crcCardCreateEditDeleteTest {
 		assertEquals("Class name already exists", model.get("error"));
 	}
 
-	// US14: delete mias crc card tote sbhnetai to link kai to crc card, epeita ginetai redirect sthn lista ton crc cards
+	// US14: deleting a CRC card removes its links and the card, then redirects to the CRC card list
 	@Test
 	public void delete_redirectsToList() {
 		Integer projectId = 7;
@@ -240,7 +240,7 @@ class crcCardCreateEditDeleteTest {
 		Mockito.verify(crcControllerCrcCardService).delete(projectId, crcCardId);
 	}
 
-	// US11: an den balo onoma sto class name den dhmiourgeitai to crc card
+	// US11: a CRC card is not created if the class name is missing
 	@Test
 	public void create_classNameRequired() {
 		try {
@@ -252,7 +252,7 @@ class crcCardCreateEditDeleteTest {
 		throw new AssertionError("Expected IllegalArgumentException");
 	}
 
-	// US11: an pathso create kai uparxei hdh allo crc card me to idio class name tote pairno lathos
+	// US11: creating a CRC card with an existing class name results in an error
 	@Test
 	public void create_classNameAlreadyExists() {
 		CrcCard existing = new CrcCard(1, "MyClass", "R", "C");
@@ -268,7 +268,7 @@ class crcCardCreateEditDeleteTest {
 		throw new AssertionError("Expected IllegalArgumentException");
 	}
 
-	// US11: otan dimiourgo ena CRC card to systima afairei ta kena stin arxi kai sto telos
+	// US11: when creating a CRC card, the system trims leading and trailing whitespace
 	@Test
 	public void create_savesTrimmedAndSafeTrim() {
 		Mockito.when(crcCardRepository.findByProjectIdAndClassName(5, "MyClass")).thenReturn(Optional.empty());
@@ -285,7 +285,7 @@ class crcCardCreateEditDeleteTest {
 		assertEquals("dep:Other", saved.getCollaborations());
 	}
 
-	// US12: an sto edit balo class name pou uparxei hdh se allo crc card tote pairno lathos
+	// US12: editing a card with a class name already used by another CRC card results in an error
 	@Test
 	public void update_classNameAlreadyExists() {
 		CrcCard other = new CrcCard(7, "NewClass", "R", "C");
@@ -301,7 +301,7 @@ class crcCardCreateEditDeleteTest {
 		throw new AssertionError("Expected IllegalArgumentException");
 	}
 
-	// US12: an kano edit kai balo sosta ta stoixeia se mia crc card, tote den kanei unlink me ta use cases pou einai link
+	// US12: updating a CRC card with valid input preserves its links to use cases
 	@Test
 	public void update_complete_savesAndDoesNotUnlink() {
 		CrcCard card = new CrcCard(7, "Old", "OldR", "OldC");
@@ -318,7 +318,7 @@ class crcCardCreateEditDeleteTest {
 		assertEquals("Collab", card.getCollaborations());
 	}
 
-	// US12: an sto edit mias crc card ta responsibilities ginoun kena tote ginetai unlink ton links me ta use cases
+	// US12: if the responsibilities become empty when editing a CRC card, its use case links are removed
 	@Test
 	public void update_blankResponsibilities_unlinks() {
 		CrcCard card = new CrcCard(7, "Old", "OldR", "OldC");
@@ -331,7 +331,7 @@ class crcCardCreateEditDeleteTest {
 		Mockito.verify(crcServiceLinkService).deleteAllForCrcCard(7, 4);
 	}
 
-	// US14: sbhnei mia crc card efoson uparxei
+	// US14: deletes a CRC card if it exists
 	@Test
 	public void delete_callsRepositoryDelete() {
 		CrcCard card = new CrcCard(7, "A", "R", "C");
